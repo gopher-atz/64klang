@@ -47,12 +47,12 @@ WAVEFORMATEX pcmFormat =
 
 #ifndef GMDLS_SKIP
 #ifdef _WIN32
-#ifdef COMPILE_VSTI
 #include <windows.h>
 #define GMDLS_FILEBUFFER_SIZE 1024*1024*10
 const char*	lpGMDLSSuffix = "\\drivers\\gm.dls";
 char	lpGMDLSBuffer[GMDLS_FILEBUFFER_SIZE]; // 10Mb is enough for reading in
 
+#ifdef COMPILE_VSTI
 // Convert a DLS Level 1 timecent value (16.16 fixed-point lScale) to seconds.
 // timecents = lScale / 65536;  seconds = 2 ^ (timecents / 1200)
 // Clamped to ±10 octaves to guard against extreme / garbage values.
@@ -277,7 +277,6 @@ void _64klang_Init(uint8_t* songStream, void* patchData, uint32_t const1Offset, 
 		ReadFile(hFile, lpGMDLSBuffer, GMDLS_FILEBUFFER_SIZE-1, &numbytes, NULL);
 		CloseHandle(hFile);
 
-#ifdef COMPILE_VSTI
 		// ----------------------------------------------------------------
 		// Validate outer RIFF 'DLS ' container
 		// ----------------------------------------------------------------
@@ -334,6 +333,7 @@ void _64klang_Init(uint8_t* songStream, void* patchData, uint32_t const1Offset, 
 							// Initialise metadata for this slot
 							GMDLS_NumSamples[numWaves]              = 0;
 							GMDLS_SampleBuffer[numWaves]            = NULL;
+#ifdef COMPILE_VSTI
 							GMDLS_LoopData[numWaves].loopStart      = 0;
 							GMDLS_LoopData[numWaves].loopEnd        = 0;
 							GMDLS_LoopData[numWaves].loopType       = 0;
@@ -342,6 +342,7 @@ void _64klang_Init(uint8_t* songStream, void* patchData, uint32_t const1Offset, 
 							GMDLS_EnvData[numWaves].decay           = 0.f;
 							GMDLS_EnvData[numWaves].sustain         = 1.f;
 							GMDLS_EnvData[numWaves].release         = 0.f;
+#endif // COMPILE_VSTI
 
 							bool     wavePCM16    = false;
 							bool     waveLoaded   = false;
@@ -364,6 +365,7 @@ void _64klang_Init(uint8_t* songStream, void* patchData, uint32_t const1Offset, 
 									uint16_t nBits   = *(uint16_t*)(buf + cData + 14);
 									wavePCM16 = (fmtTag == 1 && nChan == 1 && nBits == 16);
 								}
+#ifdef COMPILE_VSTI
 								else if (cId == MAKEFOURCC('w','s','m','p') && cSize >= 20)
 								{
 									// WSMPL: cbSize(4) usUnityNote(2) sFineTune(2) lAttenuation(4)
@@ -390,6 +392,7 @@ void _64klang_Init(uint8_t* songStream, void* patchData, uint32_t const1Offset, 
 										}
 									}
 								}
+#endif // COMPILE_VSTI
 								else if (cId == MAKEFOURCC('d','a','t','a') && wavePCM16)
 								{
 									// Load sample data.  Each raw 16-bit sample is duplicated to
@@ -407,6 +410,7 @@ void _64klang_Init(uint8_t* songStream, void* patchData, uint32_t const1Offset, 
 										*sbuf++ = ss; // upsampling by duplicating
 									}
 
+#ifdef COMPILE_VSTI
 									// Clamp and validate wave-level loop bounds now that we know the size
 									if (GMDLS_LoopData[numWaves].sourcePriority > 0)
 									{
@@ -418,6 +422,7 @@ void _64klang_Init(uint8_t* songStream, void* patchData, uint32_t const1Offset, 
 											GMDLS_LoopData[numWaves].sourcePriority = 0;
 										}
 									}
+#endif // COMPILE_VSTI
 									waveLoaded = true;
 								}
 
@@ -433,6 +438,7 @@ void _64klang_Init(uint8_t* songStream, void* patchData, uint32_t const1Offset, 
 				p = chNext;
 			}
 
+#ifdef COMPILE_VSTI
 			// ============================================================
 			// Pass 2 – LIST('lins'): region-level loops (higher priority)
 			//          and EG1 volume-envelope data from art1/art2 blocks.
@@ -732,8 +738,8 @@ void _64klang_Init(uint8_t* songStream, void* patchData, uint32_t const1Offset, 
 				}
 				p = chNext;
 			}
-		} while (0); // single-pass scope guard (allows early break on malformed file)
 #endif // COMPILE_VSTI
+		} while (0); // single-pass scope guard (allows early break on malformed file)
 	}
 #endif // _WIN32
 #endif // GMDLS_SKIP
