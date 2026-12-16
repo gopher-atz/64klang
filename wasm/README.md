@@ -133,7 +133,7 @@ Measured on an Apple M5 Max; render speeds vary up to 2x with machine load.
 | Song | Engine wasm (-O3) | Song pack | Render speed |
 |---|---|---|---|
 | demo here (5 channels, 105 nodes, 19.4 s) | 17.1 KB, 6.1 KB gzip (-Os 14.6 / 5.5) | 2.5 KB, 1.8 KB compact | 17-26x realtime (node); 32-35x in Chrome's worker |
-| upstream example (16 channels, 278.5 s) | 50.2 KB, 16.8 KB gzip (-Os 44.0 / 15.1) | 37.9 KB, 30.2 KB compact | 1.59x realtime for the whole song (node and Chrome); 4.7-5.0x for the first 60 s |
+| upstream example (16 channels, 278.5 s) | 50.2 KB, 16.8 KB gzip (-Os 44.0 / 15.1) | 37.9 KB, 30.2 KB compact | 1.6-2.2x realtime for the whole song (node, Chrome's worker); 4.4-5.0x for the first 60 s |
 | a 234 s industrial soundtrack (462 nodes, 27 node types, k64gen) | 21.0 KB; 5.0 KB through the demo's packer (-Os 18.3 KB) | 16.2 KB compact | 5.0x realtime idle; 5.5x in Chrome's worker |
 | full-feature `USE_BLOBS` engine | 57.7 KB, 18.5 KB gzip | | not run |
 
@@ -166,6 +166,9 @@ as the engine's pack; `NEAREST=1` wasm == native x86_64 SSE4.1 (demo, and the fi
 the control above; SHA-256 of four renders against `test/reference.json` (`UPDATE=1` rewrites it; the hashes pin V8's
 `Math.sin`/`cos`); no NaN/Inf; the demo's length and level. `browser-check.mjs` plays the demo through `player.mjs` in
 headless Chrome (pass a rate, e.g. `demo 48000`, for the resampling path) and fails on any underrun.
+On this Mac it streams
+the demo (ready after 0.45 s) and upstream's 278.5 s example song (ready after 1.1 s, rendering at 2.2x) to the end
+with 0 underruns.
 
 ## Files
 

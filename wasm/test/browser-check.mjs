@@ -17,7 +17,8 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(p).pipe(res);
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = await puppeteer.launch({ executablePath: chrome, headless: true,
+  protocolTimeout: 40 * 60 * 1000, args: ['--autoplay-policy=no-user-gesture-required'] });   // long songs: the wait outlives the 180 s default
 let ok = false;
 try {
   const page = await browser.newPage();
