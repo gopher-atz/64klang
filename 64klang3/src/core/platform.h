@@ -124,7 +124,7 @@
 
 static inline void k64_cpuid(int info[4], int function_id)
 {
-#if defined(K64_USE_NEON)
+#if defined(K64_USE_NEON) || defined(__wasm__) // k64wasm patch: no cpuid
   (void)function_id;
   info[0] = info[1] = info[2] = info[3] = 0;
 #elif defined(_MSC_VER)

@@ -42,6 +42,7 @@ The Synthesizer core is still the same as in 64klang2, so old Instrument (.64k2C
 - Multi-instance support: multiple plugin instances share the singleton engine; first instance is render owner, others forward MIDI only
 - Runtime blob loading for tools: export patch + song as `.blob` files from the plugin; load them at runtime in any codebase without recompilation (`64klang_blob` static library)
 - optimized header files export for patch + song for direct compilation in size restricted [demoscene](https://en.wikipedia.org/wiki/Demoscene) productions like [32k exemusic or 64k intros](#examples)
+- WebAssembly build of the player engine for browser productions (no emscripten; streaming playback; patches and songs authored by script): see [wasm/](wasm/README.md)
 
 > **Platform note:** Three node features require Windows APIs and produce silence on macOS/Linux: the **Sampler** node (GSM 6.10 compression via Windows ACM), the **GM.DLS Sampler** node (reads `GM.DLS` from the Windows system), and the **TTS** node (Windows SAPI speech synthesis). All other nodes are fully cross-platform.
 

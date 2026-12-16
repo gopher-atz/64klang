@@ -3590,7 +3590,7 @@ void SYNTHCALL SAMPLER_tick(SynthNode* n)
 		if ((mode & SAMPLER_MODEMASK) == SAMPLER_STORED)
 		{
 			int table = (mode & SAMPLER_SRCMASK) >> SAMPLER_SRCSHIFT;
-#ifdef COMPILE_VSTI
+#if defined(COMPILE_VSTI) || !defined(_WIN32) // k64wasm patch: tables are stubbed off Windows
 			if (SynthGlobalState.RawWaveTable[table])
 #endif
 			{
@@ -3636,7 +3636,7 @@ void SYNTHCALL SAMPLER_tick(SynthNode* n)
 
 	n->out = sample_t::zero();
 
-#ifdef COMPILE_VSTI
+#if defined(COMPILE_VSTI) || !defined(_WIN32) // k64wasm patch
 	// bail out when no buffer is set or no buffer size given
 	if (!n->v[11].p[0])
 		return;
@@ -4582,7 +4582,7 @@ int mode = *(n->modePointer);
 		if ((mode & SAMPLER_MODEMASK) == SAMPLER_STORED)
 		{
 			int table = (mode & WTFOSC_SRCMASK) >> WTFOSC_SRCSHIFT;
-#ifdef COMPILE_VSTI
+#if defined(COMPILE_VSTI) || !defined(_WIN32) // k64wasm patch
 			if (SynthGlobalState.RawWaveTable[table])
 #endif
 			{
@@ -4612,7 +4612,7 @@ int mode = *(n->modePointer);
 		n->v[3] = s_exp2(INP(WTFOSC_SPEED)*SC[S_128_0] * SC[S_1_O_12]);
 
 		
-#ifdef COMPILE_VSTI
+#if defined(COMPILE_VSTI) || !defined(_WIN32) // k64wasm patch
 		// bail out when no buffer is set or no buffer size given
 		if (!n->v[11].p[0])
 			return;

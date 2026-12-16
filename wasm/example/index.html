@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>64klang in WebAssembly</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; background: #111; color: #ddd; max-width: 40em; margin: 3em auto; }
+  button { font: inherit; padding: .4em 1.2em; }
+  code { color: #9cf; }
+  #bar { height: 6px; background: #333; margin: 1em 0; position: relative; }
+  #bar div { position: absolute; top: 0; bottom: 0; left: 0; }
+  #rendered { background: #456; } #played { background: #9cf; }
+</style>
+<h1>64klang in WebAssembly</h1>
+<p>Song: <code id="song"></code>. Rendering runs in a worker; playback starts once the renderer will stay ahead.</p>
+<button id="play" disabled>loading...</button>
+<div id="bar"><div id="rendered"></div><div id="played"></div></div>
+<pre id="status"></pre>
+<script type="module">
+  import { createK64Player } from '../js/player.mjs';
+  // ?song=<dir> picks a build/<dir> from wasm/build.sh (default: the demo, built by test/test.sh or the README's commands)
+  // ?rate=48000 plays through an AudioContext at another rate (the worklet resamples)
+  const q = new URLSearchParams(location.search), rate = +q.get('rate');
+  const dir = '../build/' + (q.get('song') || 'demo') + '/';
+  const $ = (id) => document.getElementById(id);
+  $('song').textContent = dir;
+  const player = await createK64Player({ wasm: dir + 'k64.wasm', pack: dir + 'song.k64c',
+    context: rate ? new AudioContext({ sampleRate: rate }) : undefined });
+  const show = () => {
+    const d = player.duration || 1;
+    $('rendered').style.width = (100 * player.rendered / d) + '%';
+    $('played').style.width = (100 * player.currentTime / d) + '%';
+    $('status').textContent = `rendered ${player.rendered.toFixed(1)} / ${player.duration.toFixed(1)} s at ${player.speed.toFixed(2)}x realtime`
+      + `\nplayed ${player.currentTime.toFixed(1)} s, underruns ${player.underruns}`;
+  };
+  player.onprogress = show;
+  player.onerror = (e) => { $('status').textContent = 'error: ' + e.message; };
+  setInterval(show, 100);
+  await player.ready;
+  $('play').disabled = false; $('play').textContent = 'play';
+  $('play').onclick = () => { player.play(); $('play').disabled = true; };
+  window.k64player = player;   // for automated checks
+</script>
