@@ -1,0 +1,9 @@
+{
+  "upstreamSeconds": 60,
+  "sha256": {
+    "demo": "e19d07afcf303ed05c6631f0afb17cb210a92649dd8ba603ab433a7e9916b1ba",
+    "demo-nearest": "0dbc9345883b987404887e74007ff170d644e7e687fec73cf4160698179f9a82",
+    "upstream": "e47ab6cab8288359b02c59b55648c916556d28c4c571ed9d9774efd3b358547f",
+    "upstream-nearest": "79257af8d7c670b5c53b1c5e3769baf00140fc3dddb3b82f39de8c94067d719c"
+  }
+}
