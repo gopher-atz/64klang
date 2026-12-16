@@ -1,0 +1,10 @@
+#pragma once
+// freestanding: sin/cos come from the JS host (Math.*), sqrt is the wasm f64.sqrt instruction; pow/exp are declared for
+// the engine but must stay unreferenced (src/imports.txt allows only sin and cos, so a build that needs them fails to link)
+extern "C" {
+double sin(double);
+double cos(double);
+double pow(double, double);
+double exp(double);
+}
+static inline double sqrt(double x) { return __builtin_sqrt(x); }
