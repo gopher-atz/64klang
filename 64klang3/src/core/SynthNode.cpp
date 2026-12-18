@@ -2358,7 +2358,7 @@ void SYNTHCALL MONO_tick(SynthNode* n)
 #ifdef COMPILE_VSTI
 	int mode = n->input[MONO_MODE]->i[0];
 #else
-	int mode = *(n->modePointer);
+	int mode = *(n->modePointer) & 0xffff;
 #endif
 
 	// process
