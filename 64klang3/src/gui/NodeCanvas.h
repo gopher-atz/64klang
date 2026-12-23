@@ -165,6 +165,9 @@ private:
     double lastClickTime = 0.0;
     int    lastClickNodeID = -1;
 
+    int renameNodeID = -1;
+    std::string renameText;
+
     // Patch-load reset tracking
     int    lastNodeCount = 0;
     bool   needsInitialView = true;
