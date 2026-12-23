@@ -78,9 +78,11 @@ After any paste the previous selection is cleared and all newly pasted nodes are
 |--------|--------|
 | **Left-click red X** (node corner) | Delete node. If selected, delete all selected nodes; otherwise delete only that node. |
 | **Left-click Edit button** (node bottom) | Open/close parameter edit panel. |
+| **Right-click a node** | Rename any node, including ChannelRoot and VoiceManager. Press Enter or click Rename to apply. Leave the field empty to restore the default label. Press Escape or click Cancel to discard changes. |
+| **Double-click a node header** (except ChannelRoot / VoiceManager) | Open the same rename dialog. |
 | **Double-click node** (ChannelRoot / VoiceManager) | Toggle mute. |
 | **Load Channel / Save Channel** (ChannelRoot) | Native file dialog to load/save `.64k2Channel` for that channel. |
-| **Channel name label** (ChannelRoot) | Text below the node showing the loaded channel filename (empty when initial or after reset). |
+| **Channel name label** (ChannelRoot) | The custom name appears below the channel buttons and in Jump To. The header keeps the channel number. |
 
 ---
 

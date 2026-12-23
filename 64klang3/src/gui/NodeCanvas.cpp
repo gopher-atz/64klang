@@ -4,6 +4,7 @@
 #include "Widgets.h"
 #include "ArpEditor.h"
 #include "core/SynthController.h"
+#include "misc/cpp/imgui_stdlib.h"
 #include "version.h"    // generated at build time by cmake/StampVersion.cmake
 
 #include <algorithm>
@@ -705,6 +706,12 @@ void NodeCanvas::handleNodeInteraction(const ImVec2& canvasPos, const ImVec2& ca
     ImGuiIO& io = ImGui::GetIO();
     ImVec2 mousePos = io.MousePos;
 
+    auto openRename = [&](int nodeID) {
+        renameNodeID = nodeID;
+        renameText = sc->getName(nodeID);
+        ImGui::OpenPopup("Rename node");
+    };
+
     // ── Wire drag follows mouse every frame (click-to-start, click-to-finish) ──
     if (isWireDragging)
     {
@@ -936,9 +943,8 @@ void NodeCanvas::handleNodeInteraction(const ImVec2& canvasPos, const ImVec2& ca
             bringToFront(hitID);
             if (isDoubleClick)
             {
-                // Double-click: mute toggle for ChannelRoot/VoiceManager, rename for others
-                int gi = hitID;
-                int nodeType = (gi >= 0) ? sc->guiNode(gi)->Node->id : -1;
+                auto* info = sc->guiNode(hitID);
+                int nodeType = info->Node->id;
 
                 if (nodeType == CHANNELROOT_ID || nodeType == VOICEMANAGER_ID)
                 {
@@ -953,6 +959,10 @@ void NodeCanvas::handleNodeInteraction(const ImVec2& canvasPos, const ImVec2& ca
                         mutedNodeIDs.insert(hitID);
                         sc->setNodeProcessingFlags((DWORD)hitID, NODE_PROCESSING_MUTE);
                     }
+                }
+                else if (mousePos.y < nodeScreenPos(info->X, info->Y, canvasPos).y + kHeaderHeight * zoom)
+                {
+                    openRename(hitID);
                 }
             }
             else
@@ -1204,7 +1214,11 @@ void NodeCanvas::handleNodeInteraction(const ImVec2& canvasPos, const ImVec2& ca
         else
         {
             int hitID = hitTestNode(mousePos, canvasPos);
-            if (hitID == -1)
+            if (hitID != -1)
+            {
+                openRename(hitID);
+            }
+            else
             {
                 // Right-release on empty canvas → open node creation menu.
                 // Capture current selection into clipboard for Linux-style paste.
@@ -2662,12 +2676,12 @@ bool NodeCanvas::drawNode(ImDrawList* dl, int guiIndex, const ImVec2& canvasOrig
 
     // ChannelRoot always shows "Channel N"; other nodes use custom name if set
     std::string customName = sc->guiNode(guiIndex)->Name;
+    char channelLabel[32];
     if (nodeType == CHANNELROOT_ID)
     {
         int ch1 = sc->guiNode(guiIndex)->FixedChannel + 1;
-        char buf[32];
-        snprintf(buf, sizeof(buf), "Channel %d", ch1);
-        displayName = buf;
+        snprintf(channelLabel, sizeof(channelLabel), "Channel %d", ch1);
+        displayName = channelLabel;
     }
     else if (!customName.empty())
         displayName = customName.c_str();
@@ -3271,6 +3285,24 @@ void NodeCanvas::render()
     {
         ImVec2 vpos(canvasPos.x + 4.f, canvasPos.y + 4.f);
         dl->AddText(vpos, IM_COL32(200, 50, 50, 200), K64_VERSION_FULL);
+    }
+
+    if (ImGui::BeginPopupModal("Rename node", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        if (ImGui::IsWindowAppearing())
+            ImGui::SetKeyboardFocusHere();
+        ImGui::SetNextItemWidth(18.f * ImGui::GetFontSize());
+        bool apply = ImGui::InputTextWithHint("##name", "Leave blank to reset", &renameText,
+                                              ImGuiInputTextFlags_AutoSelectAll | ImGuiInputTextFlags_EnterReturnsTrue);
+        if (ImGui::Button("Rename") || apply)
+        {
+            sc->setName(renameNodeID, renameText);
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel") || ImGui::IsKeyPressed(ImGuiKey_Escape))
+            ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
     }
 
     // Context menu popup (must be outside clip rect)
